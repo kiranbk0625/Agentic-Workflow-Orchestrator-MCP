@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16
+    container_name: orchestrator_db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin_pw
+      POSTGRES_DB: supplychain
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Scripts in this folder run automatically on first start, in filename order
+      - ./db:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d supplychain"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: orchestrator_app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # The app uses the read-only role by default; writes use a separate guarded role
+      DATABASE_URL_READONLY: postgresql://agent_reader:reader_pw@db:5432/supplychain
+      DATABASE_URL_WRITER: postgresql://agent_writer:writer_pw@db:5432/supplychain
+    volumes:
+      - ./app:/app
+    command: ["python", "-c", "print('App container is up. MCP server comes in Week 2.')"]
+
+volumes:
+  pgdata:
