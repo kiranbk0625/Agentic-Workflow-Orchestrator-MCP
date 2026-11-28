@@ -1,0 +1,188 @@
+{
+ "carriers": [
+  {
+   "carrier": "SouthLine Freight",
+   "advertised_on_time_rate": 0.78,
+   "total_shipments": 4,
+   "delayed_shipments": 4,
+   "current_delay_rate": 1.0
+  },
+  {
+   "carrier": "RoadRunner Cargo",
+   "advertised_on_time_rate": 0.88,
+   "total_shipments": 3,
+   "delayed_shipments": 0,
+   "current_delay_rate": 0.0
+  },
+  {
+   "carrier": "FastTrack Logistics",
+   "advertised_on_time_rate": 0.93,
+   "total_shipments": 3,
+   "delayed_shipments": 0,
+   "current_delay_rate": 0.0
+  }
+ ],
+ "delayed": [
+  {
+   "shipment_id": 1,
+   "origin_warehouse": "Chennai Hub",
+   "origin_city": "Chennai",
+   "carrier": "SouthLine Freight",
+   "destination_city": "Madurai",
+   "promised_at": "2026-11-25T11:32",
+   "delay_reason": "heavy rain on NH44",
+   "days_overdue": 3.0
+  },
+  {
+   "shipment_id": 2,
+   "origin_warehouse": "Chennai Hub",
+   "origin_city": "Chennai",
+   "carrier": "SouthLine Freight",
+   "destination_city": "Trichy",
+   "promised_at": "2026-11-26T11:32",
+   "delay_reason": "heavy rain on NH44",
+   "days_overdue": 2.0
+  },
+  {
+   "shipment_id": 3,
+   "origin_warehouse": "Chennai Hub",
+   "origin_city": "Chennai",
+   "carrier": "SouthLine Freight",
+   "destination_city": "Salem",
+   "promised_at": "2026-11-27T11:32",
+   "delay_reason": "carrier capacity shortage",
+   "days_overdue": 1.0
+  },
+  {
+   "shipment_id": 9,
+   "origin_warehouse": "Hyderabad Hub",
+   "origin_city": "Hyderabad",
+   "carrier": "SouthLine Freight",
+   "destination_city": "Warangal",
+   "promised_at": "2026-11-27T11:32",
+   "delay_reason": "carrier capacity shortage",
+   "days_overdue": 1.0
+  }
+ ],
+ "low_stock": [
+  {
+   "warehouse": "Chennai Hub",
+   "city": "Chennai",
+   "sku": "GR-2002",
+   "product": "Cooking Oil 15L",
+   "quantity": 90,
+   "reorder_threshold": 400,
+   "shortfall": 310
+  },
+  {
+   "warehouse": "Coimbatore DC",
+   "city": "Coimbatore",
+   "sku": "GR-2001",
+   "product": "Rice 25kg Bag",
+   "quantity": 300,
+   "reorder_threshold": 500,
+   "shortfall": 200
+  },
+  {
+   "warehouse": "Hyderabad Hub",
+   "city": "Hyderabad",
+   "sku": "IN-4001",
+   "product": "Pump Motor 1HP",
+   "quantity": 40,
+   "reorder_threshold": 100,
+   "shortfall": 60
+  },
+  {
+   "warehouse": "Chennai Hub",
+   "city": "Chennai",
+   "sku": "EL-1002",
+   "product": "Router AX3000",
+   "quantity": 150,
+   "reorder_threshold": 200,
+   "shortfall": 50
+  }
+ ],
+ "details": {
+  "1": {
+   "shipment_id": 1,
+   "status": "delayed",
+   "destination_city": "Madurai",
+   "shipped_at": "2026-11-22T11:32",
+   "promised_at": "2026-11-25T11:32",
+   "delivered_at": null,
+   "delay_reason": "heavy rain on NH44",
+   "origin_warehouse": "Chennai Hub",
+   "origin_city": "Chennai",
+   "carrier": "SouthLine Freight",
+   "items": [
+    {
+     "sku": "EL-1002",
+     "product": "Router AX3000",
+     "quantity": 80
+    },
+    {
+     "sku": "GR-2002",
+     "product": "Cooking Oil 15L",
+     "quantity": 120
+    }
+   ]
+  },
+  "2": {
+   "shipment_id": 2,
+   "status": "delayed",
+   "destination_city": "Trichy",
+   "shipped_at": "2026-11-23T11:32",
+   "promised_at": "2026-11-26T11:32",
+   "delivered_at": null,
+   "delay_reason": "heavy rain on NH44",
+   "origin_warehouse": "Chennai Hub",
+   "origin_city": "Chennai",
+   "carrier": "SouthLine Freight",
+   "items": [
+    {
+     "sku": "GR-2002",
+     "product": "Cooking Oil 15L",
+     "quantity": 200
+    }
+   ]
+  },
+  "3": {
+   "shipment_id": 3,
+   "status": "delayed",
+   "destination_city": "Salem",
+   "shipped_at": "2026-11-24T11:32",
+   "promised_at": "2026-11-27T11:32",
+   "delivered_at": null,
+   "delay_reason": "carrier capacity shortage",
+   "origin_warehouse": "Chennai Hub",
+   "origin_city": "Chennai",
+   "carrier": "SouthLine Freight",
+   "items": [
+    {
+     "sku": "EL-1002",
+     "product": "Router AX3000",
+     "quantity": 60
+    }
+   ]
+  },
+  "9": {
+   "shipment_id": 9,
+   "status": "delayed",
+   "destination_city": "Warangal",
+   "shipped_at": "2026-11-25T11:32",
+   "promised_at": "2026-11-27T11:32",
+   "delivered_at": null,
+   "delay_reason": "carrier capacity shortage",
+   "origin_warehouse": "Hyderabad Hub",
+   "origin_city": "Hyderabad",
+   "carrier": "SouthLine Freight",
+   "items": [
+    {
+     "sku": "IN-4001",
+     "product": "Pump Motor 1HP",
+     "quantity": 25
+    }
+   ]
+  }
+ }
+}

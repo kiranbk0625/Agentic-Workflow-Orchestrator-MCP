@@ -28,6 +28,8 @@ services:
       # The app uses the read-only role by default; writes use a separate guarded role
       DATABASE_URL_READONLY: postgresql://agent_reader:reader_pw@db:5432/supplychain
       DATABASE_URL_WRITER: postgresql://agent_writer:writer_pw@db:5432/supplychain
+      # LangGraph checkpoint storage only (never used by the MCP tools)
+      DATABASE_URL_CHECKPOINT: postgresql://admin:admin_pw@db:5432/supplychain
     volumes:
       - ./app:/app
     command: ["python", "-c", "print('App container is up. MCP server comes in Week 2.')"]

@@ -11,7 +11,7 @@ import tools
 import weather
 from db import run_query
 
-mcp = FastMCP("supply-chain-triage")
+mcp = FastMCP("supply-chain-triage", log_level="WARNING")
 
 RUNBOOK_DIR = Path(__file__).parent / "runbooks"
 
