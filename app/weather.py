@@ -1,4 +1,6 @@
 """External-API tool: 3-day weather forecast (Open-Meteo, free, no API key)."""
+import os
+
 import httpx
 from pydantic import BaseModel, ConfigDict, field_validator
 
@@ -48,6 +50,8 @@ def _risk(precip_mm: float, prob_pct: float) -> str:
 async def get_weather_forecast(city: str, client: httpx.AsyncClient | None = None) -> dict:
     """3-day rain/wind forecast with a simple disruption-risk flag per day."""
     args = WeatherInput(city=city)
+    if client is None and os.environ.get("TRIAGE_WEATHER_OFFLINE") == "1":  # deterministic runs (tests, CI, evaluation)
+        return {"city": args.city, "available": False, "error": "Weather lookup failed: offline mode"}
     lat, lon = CITY_COORDS[args.city]
     params = {
         "latitude": lat,

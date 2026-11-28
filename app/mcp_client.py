@@ -11,6 +11,24 @@ from mcp.client.stdio import stdio_client
 
 SERVER_PATH = Path(__file__).parent / "server.py"
 
+# Strict tool allowlists. Read tools may be called any time; the write tool only by the
+# graph's execute step, and only after a human decision (the database enforces that too).
+READ_TOOLS = frozenset(
+    {"get_delayed_shipments", "get_low_stock", "get_carrier_performance", "get_shipment_detail", "get_weather_forecast"}
+)
+WRITE_TOOLS = frozenset({"execute_approved_action"})
+
+# Environment variables the MCP server process may receive. Note: NO approver credentials.
+PASSTHROUGH_ENV = ("DATABASE_URL_READONLY", "DATABASE_URL_WRITER", "TRIAGE_WEATHER_OFFLINE")
+
+
+def check_allowed(name: str, write: bool = False) -> None:
+    if name in WRITE_TOOLS:
+        if not write:
+            raise ToolCallError(f"{name}: write tools are not available to this step")
+    elif name not in READ_TOOLS:
+        raise ToolCallError(f"{name}: tool is not on the allowlist")
+
 
 class ToolCallError(Exception):
     """A tool refused or failed (bad input, DB error, ...). The workflow records it and goes on."""
@@ -22,9 +40,10 @@ class MCPToolClient:
         self._stack: AsyncExitStack | None = None
         self.session: ClientSession | None = None
         self.calls = 0
+        self.call_log: list[dict] = []
 
     async def __aenter__(self) -> "MCPToolClient":
-        env = {k: v for k, v in os.environ.items() if k.startswith("DATABASE_URL_READONLY")}
+        env = {k: os.environ[k] for k in PASSTHROUGH_ENV if k in os.environ}
         params = StdioServerParameters(
             command=sys.executable, args=[str(self.server_path)], env=env or None
         )
@@ -49,8 +68,10 @@ class MCPToolClient:
         res = await self.session.read_resource(uri)
         return "".join(getattr(c, "text", "") for c in res.contents)
 
-    async def call(self, name: str, args: dict | None = None) -> Any:
+    async def call(self, name: str, args: dict | None = None, *, write: bool = False) -> Any:
+        check_allowed(name, write)
         self.calls += 1
+        self.call_log.append({"tool": name, "args": args or {}, "write": name in WRITE_TOOLS})
         result = await self.session.call_tool(name, args or {})
         texts = [c.text for c in result.content if getattr(c, "type", "") == "text"]
         if result.isError:

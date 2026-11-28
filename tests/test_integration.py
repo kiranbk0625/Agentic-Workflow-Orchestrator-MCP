@@ -14,17 +14,9 @@ from llm import RuleBasedReasoner
 from mcp_client import MCPToolClient, ToolCallError
 
 
-def _db_up() -> bool:
-    try:
-        for url in (READONLY_URL, CHECKPOINT_URL):
-            with psycopg.connect(url, connect_timeout=2):
-                pass
-        return True
-    except psycopg.Error:
-        return False
+from conftest import db_available
 
-
-pytestmark = pytest.mark.skipif(not _db_up(), reason="Postgres container not running")
+pytestmark = pytest.mark.skipif(not db_available(), reason="Postgres not running or db/03_week4_security.sql not applied")
 
 
 def cfg(thread):

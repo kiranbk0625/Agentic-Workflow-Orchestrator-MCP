@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 import tools
 from config import READONLY_URL
+from conftest import db_available  # noqa: F401
 from db import connect
 
 
@@ -89,7 +90,7 @@ def test_sql_injection_string_is_treated_as_data():
 
 
 @needs_db
-def test_low_stock_returns_four_sorted_by_shortfall():
+def test_low_stock_returns_four_sorted_by_shortfall(clean_db):  # clean_db: a demo approval may have changed a threshold
     rows = tools.get_low_stock()
     assert len(rows) == 4
     shortfalls = [r["shortfall"] for r in rows]

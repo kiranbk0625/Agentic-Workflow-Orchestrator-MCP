@@ -9,6 +9,7 @@ from mcp.server.fastmcp import FastMCP
 
 import tools
 import weather
+import writer
 from db import run_query
 
 mcp = FastMCP("supply-chain-triage", log_level="WARNING")
@@ -47,6 +48,21 @@ def get_shipment_detail(shipment_id: int) -> dict | None:
 async def get_weather_forecast(city: str) -> dict:
     """3-day rain and wind forecast for an allowed city, with a disruption-risk flag per day."""
     return await weather.get_weather_forecast(city)
+
+
+# ---------------------------------------------------------------- Tool (guarded write)
+@mcp.tool()
+def execute_approved_action(action_id: int) -> dict:
+    """Apply ONE action that a human has already approved. Refuses anything else.
+
+    Takes only an id: what to change comes from the approved record, never from the caller.
+    """
+    if not isinstance(action_id, int) or action_id < 1:
+        raise ValueError("action_id must be a positive integer")
+    try:
+        return writer.execute_action(action_id)
+    except writer.ExecutionRefused as exc:
+        raise ValueError(str(exc)) from exc
 
 
 # ---------------------------------------------------------------- Resources
