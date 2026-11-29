@@ -63,9 +63,61 @@ It uses a free rule-based reasoner by default; set `ANTHROPIC_API_KEY` to use Cl
 (falls back to the rules on any error). It only *proposes* actions; nothing is executed
 until the Week 4 approval gate exists.
 
+## Week 4: approval gate, security, evaluation
+
+**One-time upgrade of an existing database** (keeps your data; safe to run twice):
+```bash
+docker compose exec -T db psql -U admin -d supplychain < db/03_week4_security.sql
+```
+(Windows Command Prompt: `type db\03_week4_security.sql | docker compose exec -T db psql -U admin -d supplychain`)
+
+```bash
+python app/run_triage.py "Why are Chennai shipments delayed?" --thread demo-1
+# -> pauses and lists the changes that need approval. Nothing has changed yet.
+python app/run_triage.py --decide demo-1 "A1=approve,A2=reject" --by yourname
+python app/run_triage.py --review demo-1            # or answer interactively
+python app/eval_suite.py --report docs/evaluation_report.md
+```
+
+Defence in depth, each layer independent of the others:
+1. **Input screening**: requests that try to override rules, bypass approval, name internal tools or inject SQL are rejected before any tool runs.
+2. **Data sanitising**: instructions planted in database text are redacted before any reasoner or report sees them.
+3. **Tool allowlist**: five read tools; the single write tool is reachable only from the execute step.
+4. **Human gate**: LangGraph `interrupt` before any state change. Anything other than an exact `approve` is a rejection.
+5. **Separation of duties**: `agent_approver` (host only) records decisions; `agent_writer` (MCP server) can apply a change but cannot create or approve one; `agent_checkpointer` sees only its own schema; `agent_reader` is read-only.
+6. **Database trigger**: refuses any threshold change that does not match an approved, unexecuted record (+0% to +50% only).
+
 ## Roadmap
 - [x] Week 1: Schema, seed data, Docker, architecture diagram
 - [x] Week 2: MCP server (tools, resources, prompts) + unit tests
 - [x] Week 3: LangGraph workflow with Postgres checkpointing
-- [ ] Week 4: Human-in-the-loop gate, security, 15–20 test evaluation
+- [x] Week 4: Human-in-the-loop gate, security, 20-scenario evaluation (see docs/evaluation_report.md)
 - [ ] Week 5: Dashboard, AWS deploy, bilingual demo video
+
+## Week 5 (part 1): FastAPI backend + web dashboard ("Triage Desk")
+
+Start it:
+
+```
+pip install -r requirements.txt
+python app/serve.py
+```
+
+Open http://127.0.0.1:8000. Docker must be running with the database up (`docker compose up -d db`).
+
+What you can do on the page:
+- Type a question and start an investigation. The route map shows the agent moving through Intake, Gather data, Diagnose, Draft plan, Your approval, Apply.
+- When the agent proposes changes it stops at the approval step. Nothing is changed yet. Click **Review changes**, choose Approve or Reject for each action (Reject is the default), enter your name and confirm.
+- Tabs: Result (report and decisions), Evidence (raw data), Steps (every saved checkpoint), JSON.
+- The Reorder thresholds table on the left reads live from the database, so you can see a change land.
+
+API (all under `/api`): `POST /runs`, `GET /runs`, `GET /runs/{id}`, `GET /runs/{id}/steps`, `POST /runs/{id}/decisions`, `POST /runs/{id}/resume`, `GET /thresholds`, `GET /health`. Interactive docs at `/docs`.
+
+Safety on the web layer:
+- Listens on 127.0.0.1 only. A non-local `--host` is refused unless `TRIAGE_API_TOKEN` is set; with a token, every data route needs `Authorization: Bearer <token>` (the page asks for it).
+- Requests are screened before a run starts (422 with reasons). Decisions must be exactly approve or reject, from a real name, for known action ids, and only while the run is waiting (409 otherwise).
+- The page never inserts server text as HTML, and sends CSP and anti-framing headers.
+
+Tests: `python -m pytest tests/test_api.py`.
+
+Deployment (AWS or similar) and the demo video are the remaining Week 5 parts.

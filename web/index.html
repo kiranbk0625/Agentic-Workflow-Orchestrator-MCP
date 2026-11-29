@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Triage Desk</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230F2A33'/%3E%3Cpath d='M6 22h20M9 22V12l7-4 7 4v10' stroke='%23F2B705' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Triage Desk</h1>
+    <p class="tagline">An agent investigates delayed shipments. You approve every change.</p>
+    <span id="serverState" class="server" role="status">Connecting</span>
+  </header>
+
+  <div class="layout">
+    <aside class="side" aria-label="Investigations">
+      <form id="startForm" class="start">
+        <label for="requestText">What should the agent look into?</label>
+        <textarea id="requestText" rows="3" maxlength="2000" placeholder="Why are Chennai shipments delayed?" required></textarea>
+        <div class="examples" id="examples"></div>
+        <p id="startError" class="error" role="alert" hidden></p>
+        <button type="submit" class="primary" id="startBtn">Start investigation</button>
+      </form>
+
+      <section aria-labelledby="runsHead">
+        <h2 id="runsHead">Recent investigations</h2>
+        <ul id="runList" class="runs"></ul>
+        <p id="runsEmpty" class="empty" hidden>Nothing yet. Start an investigation above.</p>
+      </section>
+
+      <section aria-labelledby="thHead">
+        <h2 id="thHead">Reorder thresholds</h2>
+        <p class="hint">Live from the database. These change only after you approve.</p>
+        <table class="mini" id="thresholds"></table>
+      </section>
+    </aside>
+
+    <main class="main" id="main" tabindex="-1">
+      <div id="welcome" class="welcome">
+        <h2>Pick an investigation or start a new one</h2>
+        <p>The agent reads shipments, stock and carrier data, checks the weather, finds the likely cause and proposes fixes.
+           Proposed changes wait here until you approve or reject them.</p>
+      </div>
+      <div id="run" hidden>
+        <div class="run-head">
+          <div>
+            <p class="run-id" id="runId"></p>
+            <h2 id="runRequest"></h2>
+          </div>
+          <span class="badge" id="runStatus"></span>
+        </div>
+
+        <div class="rail-wrap"><svg id="rail" role="img" aria-label="Workflow progress" viewBox="0 0 1000 130"></svg></div>
+
+        <div id="gate" class="gate" hidden>
+          <div class="gate-text">
+            <strong id="gateTitle"></strong>
+            <span>Nothing has been changed yet.</span>
+          </div>
+          <button type="button" class="signal" id="reviewBtn">Review changes</button>
+        </div>
+        <p id="runError" class="error" role="alert" hidden></p>
+        <div id="resumeRow" hidden><button type="button" id="resumeBtn">Continue this investigation</button></div>
+
+        <div class="tabs" role="tablist" id="tabs">
+          <button role="tab" aria-selected="true" data-tab="result">Result</button>
+          <button role="tab" aria-selected="false" data-tab="evidence">Evidence</button>
+          <button role="tab" aria-selected="false" data-tab="steps">Steps</button>
+          <button role="tab" aria-selected="false" data-tab="json">JSON</button>
+        </div>
+        <section id="panel" class="panel" role="tabpanel"></section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="reviewDialog" aria-labelledby="dlgTitle">
+    <form method="dialog" id="reviewForm">
+      <h2 id="dlgTitle">Review changes</h2>
+      <p class="hint">Nothing has been changed yet. Anything you do not approve is rejected.</p>
+      <div id="dlgActions"></div>
+      <label for="decidedBy" class="who">Your name, recorded in the audit log</label>
+      <input id="decidedBy" type="text" minlength="2" maxlength="40" autocomplete="name" required>
+      <p id="dlgError" class="error" role="alert" hidden></p>
+      <div class="dlg-foot">
+        <button type="button" id="dlgCancel">Cancel</button>
+        <button type="submit" class="primary" id="dlgConfirm">Confirm decisions</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="tokenDialog" aria-labelledby="tokTitle">
+    <form method="dialog" id="tokenForm">
+      <h2 id="tokTitle">Access token needed</h2>
+      <p class="hint">This server asks for a token before it shows or changes anything.</p>
+      <label for="tokenInput">Access token</label>
+      <input id="tokenInput" type="password" autocomplete="off" required>
+      <div class="dlg-foot"><button type="submit" class="primary">Continue</button></div>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
